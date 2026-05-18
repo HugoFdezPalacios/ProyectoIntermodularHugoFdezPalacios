@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor de Tareas HFP</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #edf4ff;
+    --surface: #ffffff;
+    --surface-dark: #071733;
+
+    --primary: #0d6efd;
+    --primary-dark: #003b95;
+    --primary-light: #dbeafe;
+
+    --text: #071733;
+    --muted: #5b6b84;
+
+    --border: #d9e2f2;
+
+    --danger: #dc2626;
+    --warning: #f59e0b;
+    --success: #16a34a;
+
+    --shadow: 0 10px 35px rgba(0, 59, 149, 0.12);
+
+    --radius: 24px;
+}
+
+body {
+    font-family: 'Manrope', sans-serif;
+    background:
+        linear-gradient(135deg, #eef5ff 0%, #dcecff 100%);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+/* =========================
+   LAYOUT
+========================= */
+
+.layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+}
+
+.sidebar {
+    background:
+        linear-gradient(180deg, #071733 0%, #0b2347 100%);
+    color: white;
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.content {
+    padding: 32px;
+}
+
+/* =========================
+   BRAND
+========================= */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+}
+
+.brand img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    border-radius: 18px;
+    background: white;
+    padding: 6px;
+}
+
+.brand h1 {
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.brand p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+}
+
+/* =========================
+   SIDEBAR CARDS
+========================= */
+
+.sidebar-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 22px;
+    padding: 20px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(10px);
+}
+
+.sidebar-card small {
+    display: block;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 8px;
+}
+
+.sidebar-card strong {
+    font-size: 17px;
+}
+
+/* =========================
+   BUTTONS
+========================= */
+
+.logout-btn,
+.create-btn {
+    border: none;
+    cursor: pointer;
+    transition: .2s;
+    font-family: inherit;
+    font-weight: 800;
+}
+
+.logout-btn {
+    width: 100%;
+    background: white;
+    color: var(--surface-dark);
+    padding: 14px;
+    border-radius: 16px;
+}
+
+.logout-btn:hover {
+    transform: translateY(-2px);
+}
+
+.create-btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 18px;
+    color: white;
+    background:
+        linear-gradient(135deg, #0052cc 0%, #0d6efd 100%);
+    box-shadow:
+        0 10px 20px rgba(13,110,253,0.25);
+}
+
+.create-btn:hover {
+    transform: translateY(-2px);
+    opacity: .95;
+}
+
+.delete-btn {
+    border: none;
+    background: rgba(220,38,38,0.1);
+    color: var(--danger);
+    padding: 10px 14px;
+    border-radius: 14px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.delete-btn:hover {
+    background: rgba(220,38,38,0.15);
+}
+
+/* =========================
+   TOPBAR
+========================= */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.topbar h2 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.topbar p {
+    color: var(--muted);
+}
+
+/* =========================
+   STATS
+========================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 180px);
+    gap: 16px;
+}
+
+.stat-box {
+    background: var(--surface);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(13,110,253,0.08);
+}
+
+.stat-box span {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.stat-box strong {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+/* =========================
+   WORKSPACE
+========================= */
+
+.workspace {
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 28px;
+}
+
+.panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 26px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(13,110,253,0.06);
+}
+
+.panel h3 {
+    font-size: 22px;
+    margin-bottom: 24px;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+/* =========================
+   FORMS
+========================= */
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.input-group input,
+.input-group textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: #f8fbff;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-family: inherit;
+    transition: .2s;
+    color: var(--text);
+}
+
+.input-group input:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: white;
+    box-shadow:
+        0 0 0 4px rgba(13,110,253,0.12);
+}
+
+/* =========================
+   TASKS
+========================= */
+
+.task-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.task-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    transition: .2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.task-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 100%;
+    background:
+        linear-gradient(180deg, #003b95 0%, #0d6efd 100%);
+}
+
+.task-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 14px 40px rgba(0,59,149,0.12);
+}
+
+.task-card h4 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    font-weight: 800;
+    color: var(--primary-dark);
+}
+
+.task-card p {
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.task-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.task-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* =========================
+   STATUS
+========================= */
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+}
+
+.status-warning {
+    background: rgba(245,158,11,0.12);
+    color: #b45309;
+}
+
+.status-danger {
+    background: rgba(220,38,38,0.1);
+    color: var(--danger);
+}
+
+/* =========================
+   MESSAGES
+========================= */
+
+.message {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 16px;
+    font-weight: 600;
+}
+
+.message.success {
+    background: rgba(22,163,74,0.1);
+    color: var(--success);
+}
+
+.message.error {
+    background: rgba(220,38,38,0.1);
+    color: var(--danger);
+}
+
+/* =========================
+   AUTH
+========================= */
+
+.auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background: white;
+    border-radius: 32px;
+    padding: 40px;
+    box-shadow:
+        0 25px 60px rgba(0,59,149,0.12);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.auth-header img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    margin-bottom: 18px;
+}
+
+.auth-header h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--primary-dark);
+}
+
+.auth-header p {
+    color: var(--muted);
+}
+
+.auth-switch {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.auth-switch button {
+    flex: 1;
+    border: none;
+    background: #edf4ff;
+    padding: 14px;
+    border-radius: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.auth-switch button.active {
+    background:
+        linear-gradient(135deg, #0052cc 0%, #0d6efd 100%);
+    color: white;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1100px) {
+
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 850px) {
+
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .stats-grid {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+
+    .content {
+        padding: 20px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-card {
+        padding: 28px;
+    }
+}
+    </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+    const API = window.location.origin;
+
+    let state = {
+        user: null,
+        tasks: [],
+        authMode: 'login',
+        message: null,
+        loading: false
+    };
+
+    function getHeaders() {
+        if (!state.user) {
+            return {
+                'Content-Type': 'application/json'
+            };
+        }
+
+        const creds = btoa(`${state.user.username}:${state.user.password}`);
+
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `Basic ${creds}`
+        };
+    }
+
+    async function apiCall(method, path, body = null) {
+        const options = {
+            method,
+            headers: getHeaders()
+        };
+
+        if (body) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(`${API}${path}`, options);
+
+        if (!response.ok) {
+            let error = `Error ${response.status}`;
+
+            try {
+                const data = await response.json();
+                error = data.detail || data.title || error;
+            } catch (e) {}
+
+            throw new Error(error);
+        }
+
+        if (response.status === 204) return null;
+
+        return await response.json();
+    }
+
+    async function loadTasks() {
+        if (!state.user) return;
+
+        state.loading = true;
+        render();
+
+        try {
+            state.tasks = await apiCall('GET', '/task/');
+        } catch (e) {
+            state.message = {
+                type: 'error',
+                text: e.message
+            };
+        }
+
+        state.loading = false;
+        render();
+    }
+
+    async function register() {
+        const username = document.getElementById('username')?.value.trim();
+        const email = document.getElementById('email')?.value.trim();
+        const password = document.getElementById('password')?.value;
+
+        if (!username || !email || !password) {
+            state.message = {
+                type: 'error',
+                text: 'Todos los campos son obligatorios'
+            };
+
+            render();
+            return;
+        }
+
+        state.loading = true;
+        render();
+
+        try {
+            const response = await fetch(`${API}/auth/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, email, password })
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Error al registrar');
+            }
+
+            state.authMode = 'login';
+
+            state.message = {
+                type: 'success',
+                text: 'Cuenta creada correctamente'
+            };
+
+        } catch (e) {
+            state.message = {
+                type: 'error',
+                text: e.message
+            };
+        }
+
+        state.loading = false;
+        render();
+    }
+
+    async function login() {
+        const username = document.getElementById('username')?.value.trim();
+        const password = document.getElementById('password')?.value;
+
+        if (!username || !password) {
+            state.message = {
+                type: 'error',
+                text: 'Usuario y contraseña obligatorios'
+            };
+
+            render();
+            return;
+        }
+
+        state.loading = true;
+        render();
+
+        try {
+            state.user = { username, password };
+
+            await loadTasks();
+
+            state.message = {
+                type: 'success',
+                text: `Bienvenido ${username}`
+            };
+
+        } catch (e) {
+            state.user = null;
+
+            state.message = {
+                type: 'error',
+                text: 'Credenciales incorrectas'
+            };
+        }
+
+        state.loading = false;
+        render();
+    }
+
+    function logout() {
+        state.user = null;
+        state.tasks = [];
+        state.message = null;
+        render();
+    }
+
+    async function createTask() {
+        const title = document.getElementById('task-title')?.value.trim();
+        const description = document.getElementById('task-desc')?.value.trim();
+        const deadline = document.getElementById('task-deadline')?.value;
+
+        if (!title) {
+            alert('El título es obligatorio');
+            return;
+        }
+
+        const data = {
+            title,
+            description: description || '',
+            deadline: deadline ? deadline + ':00' : null
+        };
+
+        state.loading = true;
+        render();
+
+        try {
+            await apiCall('POST', '/task/', data);
+
+            await loadTasks();
+
+            document.getElementById('task-title').value = '';
+            document.getElementById('task-desc').value = '';
+            document.getElementById('task-deadline').value = '';
+
+            state.message = {
+                type: 'success',
+                text: 'Tarea creada correctamente'
+            };
+
+        } catch (e) {
+            state.message = {
+                type: 'error',
+                text: e.message
+            };
+        }
+
+        state.loading = false;
+        render();
+    }
+
+    async function deleteTask(id) {
+        if (!confirm('¿Eliminar esta tarea?')) return;
+
+        try {
+            await apiCall('DELETE', `/task/${id}`);
+            await loadTasks();
+
+            state.message = {
+                type: 'success',
+                text: 'Tarea eliminada'
+            };
+
+        } catch (e) {
+            state.message = {
+                type: 'error',
+                text: e.message
+            };
+        }
+
+        render();
+    }
+
+    function getTaskStatus(deadline) {
+        if (!deadline) return null;
+
+        const daysLeft =
+            (new Date(deadline) - new Date()) / (1000 * 60 * 60 * 24);
+
+        if (daysLeft < 0) return 'overdue';
+        if (daysLeft <= 2) return 'soon';
+
+        return 'ok';
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return 'Sin fecha';
+
+        const d = new Date(dateStr);
+
+        return d.toLocaleDateString('es-ES') + ' · ' +
+            d.toLocaleTimeString('es-ES', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+
+        const div = document.createElement('div');
+        div.textContent = text;
+
+        return div.innerHTML;
+    }
+
+    function setMode(mode) {
+        state.authMode = mode;
+        state.message = null;
+        render();
+    }
+
+    function renderAuth() {
+        const isLogin = state.authMode === 'login';
+
+        return `
+            <div class="auth-screen">
+
+                <div class="auth-card">
+
+                    <div class="auth-header">
+                        <img src="/logo.png" alt="Gestor de tareas HFP logo">
+                        <h1>Gestor de tareas HFP</h1>
+                        <p>Organiza proyectos y tareas de forma inteligente</p>
+                    </div>
+
+                    <div class="auth-switch">
+                        <button
+                            class="${isLogin ? 'active' : ''}"
+                            onclick="setMode('login')"
+                        >
+                            Iniciar sesión
+                        </button>
+
+                        <button
+                            class="${!isLogin ? 'active' : ''}"
+                            onclick="setMode('register')"
+                        >
+                            Registrarse
+                        </button>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Usuario</label>
+                        <input type="text" id="username" placeholder="Introduce tu usuario">
+                    </div>
+
+                    ${!isLogin ? `
+                        <div class="input-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="correo@empresa.com">
+                        </div>
+                    ` : ''}
+
+                    <div class="input-group">
+                        <label>Contraseña</label>
+                        <input
+                            type="password"
+                            id="password"
+                            placeholder="••••••••"
+                            onkeypress="if(event.key==='Enter') ${isLogin ? 'login()' : 'register()'}()"
+                        >
+                    </div>
+
+                    <button
+                        class="create-btn"
+                        onclick="${isLogin ? 'login()' : 'register()'}"
+                    >
+                        ${isLogin ? 'Acceder al panel' : 'Crear cuenta'}
+                    </button>
+
+                    ${state.message ? `
+                        <div class="message ${state.message.type}">
+                            ${state.message.text}
+                        </div>
+                    ` : ''}
+
+                </div>
+
+            </div>
+        `;
+    }
+
+    function renderMain() {
+
+        const overdue =
+            state.tasks.filter(t => getTaskStatus(t.deadline) === 'overdue').length;
+
+        const soon =
+            state.tasks.filter(t => getTaskStatus(t.deadline) === 'soon').length;
+
+        return `
+            <div class="layout">
+
+                <aside class="sidebar">
+
+                    <div>
+
+                        <div class="brand">
+                            <img src="/logo.png" alt="Gestor de tareas HFP logo">
+
+                            <div>
+                                <h1>Gestor de tareas HFP</h1>
+                                <p>Controla tus obligaciones</p>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card">
+                            <small>Usuario conectado</small>
+                            <strong>${escapeHtml(state.user.username)}</strong>
+                        </div>
+
+                        <div class="sidebar-card">
+                            <small>Tareas registradas</small>
+                            <strong>${state.tasks.length} activas</strong>
+                        </div>
+
+                    </div>
+
+                    <button class="logout-btn" onclick="logout()">
+                        Cerrar sesión
+                    </button>
+
+                </aside>
+
+                <main class="content">
+
+                    <div class="topbar">
+
+                        <div>
+                            <h2>Centro de tareas</h2>
+                            <p>Gestiona todas tus actividades desde un solo lugar</p>
+                        </div>
+
+                        <div class="stats-grid">
+
+                            <div class="stat-box">
+                                <span>Total</span>
+                                <strong>${state.tasks.length}</strong>
+                            </div>
+
+                            <div class="stat-box">
+                                <span>Próximas</span>
+                                <strong>${soon}</strong>
+                            </div>
+
+                            <div class="stat-box">
+                                <span>Vencidas</span>
+                                <strong>${overdue}</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="workspace">
+
+                        <section class="panel">
+
+                            <h3>Crear nueva tarea</h3>
+
+                            <div class="input-group">
+                                <label>Título</label>
+                                <input
+                                    type="text"
+                                    id="task-title"
+                                    placeholder="Ej. Preparar informe mensual"
+                                >
+                            </div>
+
+                            <div class="input-group">
+                                <label>Descripción</label>
+                                <textarea
+                                    rows="5"
+                                    id="task-desc"
+                                    placeholder="Añade información adicional..."
+                                ></textarea>
+                            </div>
+
+                            <div class="input-group">
+                                <label>Fecha límite</label>
+                                <input type="datetime-local" id="task-deadline">
+                            </div>
+
+                            <button class="create-btn" onclick="createTask()">
+                                Crear tarea
+                            </button>
+
+                            ${state.message ? `
+                                <div class="message ${state.message.type}">
+                                    ${state.message.text}
+                                </div>
+                            ` : ''}
+
+                        </section>
+
+                        <section class="panel">
+
+                            <h3>Lista de tareas</h3>
+
+                            ${
+                                state.tasks.length === 0
+                                    ? `
+                                        <div class="empty">
+                                            <h4>No hay tareas disponibles</h4>
+                                            <br>
+                                            <p>Empieza creando una nueva tarea desde el panel lateral.</p>
+                                        </div>
+                                    `
+                                    : `
+                                        <div class="task-column">
+
+                                            ${state.tasks.map(task => {
+
+                                                const status = getTaskStatus(task.deadline);
+
+                                                return `
+                                                    <article class="task-card">
+
+                                                        ${
+                                                            status === 'overdue'
+                                                                ? `
+                                                                    <div class="status status-danger">
+                                                                        ● Vencida
+                                                                    </div>
+                                                                `
+                                                                : ''
+                                                        }
+
+                                                        ${
+                                                            status === 'soon'
+                                                                ? `
+                                                                    <div class="status status-warning">
+                                                                        ● Próxima a vencer
+                                                                    </div>
+                                                                `
+                                                                : ''
+                                                        }
+
+                                                        <h4>
+                                                            ${escapeHtml(task.title)}
+                                                        </h4>
+
+                                                        <p>
+                                                            ${task.description
+                                                                ? escapeHtml(task.description)
+                                                                : 'Sin descripción añadida.'}
+                                                        </p>
+
+                                                        <div class="task-footer">
+
+                                                            <div class="task-meta">
+                                                                <span>
+                                                                    📅 ${formatDate(task.deadline)}
+                                                                </span>
+
+                                                                ${task.author
+                                                                    ? `
+                                                                        <span>
+                                                                            👤 ${escapeHtml(task.author.username)}
+                                                                        </span>
+                                                                    `
+                                                                    : ''
+                                                                }
+                                                            </div>
+
+                                                            <button
+                                                                class="delete-btn"
+                                                                onclick="deleteTask(${task.id})"
+                                                            >
+                                                                Eliminar
+                                                            </button>
+
+                                                        </div>
+
+                                                    </article>
+                                                `;
+
+                                            }).join('')}
+
+                                        </div>
+                                    `
+                            }
+
+                        </section>
+
+                    </div>
+
+                </main>
+
+            </div>
+        `;
+    }
+
+    function render() {
+        const app = document.getElementById('app');
+
+        app.innerHTML = !state.user
+            ? renderAuth()
+            : renderMain();
+    }
+
+    window.setMode = setMode;
+    window.login = login;
+    window.register = register;
+    window.logout = logout;
+    window.createTask = createTask;
+    window.deleteTask = deleteTask;
+
+    
+    render();
+</script>
+
+</body>
+</html>
+```
